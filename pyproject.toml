@@ -49,7 +49,7 @@ dynamic = ["version"]
 dev = []
 build = ["check-wheel-contents>=0.6,<0.7", "hatch>=1,<2", "twine>=7,<8"]
 docs = ["griffe-fieldz>=0.5", "griffe-inherited-docstrings>=1", "griffe-pydantic>=1", "griffe-warnings-deprecated>=1", "mkdocstrings[python]>=1", "zensical>=0.0.44"]
-lint = ["import-linter>=2,<3", "ruff>=0.15,<1", "ty>=0.0.40,<1"]
+lint = ["import-linter>=2,<3", "ruff>=0.15,<1", "ty>=1.2,<2"]
 nox = ["nox>=2026"]
 test = ["liblaf-pytest-preset>=0.1,<0.2", "pytest>=9,<10"]
 
