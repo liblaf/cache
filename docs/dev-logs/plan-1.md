@@ -36,8 +36,8 @@ Define a clean v1 API with no backward-compatibility constraints, emphasizing:
 - Add stable short-hash helper for user-defined key strategies.
 - Hashing implementation should use a stable cryptographic digest (for example, SHA-256; MD5 only if explicitly chosen for compatibility/perf tradeoffs).
 - Typical replacement for old hashkey patterns:
-  - `key=lambda *args, **kwargs: cache.hash(args)`
-  - `key=lambda *args, **kwargs: cache.hash({"args": args, "kwargs": kwargs})`
+    - `key=lambda *args, **kwargs: cache.hash(args)`
+    - `key=lambda *args, **kwargs: cache.hash({"args": args, "kwargs": kwargs})`
 
 5. No backward compatibility in v1 development
 
