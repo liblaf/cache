@@ -50,11 +50,11 @@ The goal is to keep each module focused, preserve canonical public exports, and 
 ### Canonical public modules
 
 - `src/liblaf/cache/__init__.py`
-  - Canonical public exports for storage classes and policy types.
-  - Re-export only; no implementation logic.
+    - Canonical public exports for storage classes and policy types.
+    - Re-export only; no implementation logic.
 - `src/liblaf/cache/keys.py`
-  - Canonical public exports for key helpers.
-  - Re-export only; no implementation logic.
+    - Canonical public exports for key helpers.
+    - Re-export only; no implementation logic.
 
 ### Internal implementation tree
 
@@ -105,51 +105,51 @@ src/liblaf/cache/
 ### Responsibility boundaries
 
 - `keying/derive.py`
-  - Validate key shape.
-  - Convert key to deterministic relative path.
-  - Must not depend on storage/index modules.
+    - Validate key shape.
+    - Convert key to deterministic relative path.
+    - Must not depend on storage/index modules.
 - `io/numpy.py`, `io/json.py`, `io/pickle.py`, and `io/repr.py`
-  - Format-scoped I/O modules under one dedicated internal folder (`_src/io/*`).
-  - `numpy/json/pickle` modules each implement both reader and writer functions for their format.
-  - `repr.py` provides writer functions that persist `repr(...)` of inputs for inspection/debugging.
-  - Modules may expose sync and async variants when needed by storage/decorators.
-  - No runtime storage/index behavior.
+    - Format-scoped I/O modules under one dedicated internal folder (`_src/io/*`).
+    - `numpy/json/pickle` modules each implement both reader and writer functions for their format.
+    - `repr.py` provides writer functions that persist `repr(...)` of inputs for inspection/debugging.
+    - Modules may expose sync and async variants when needed by storage/decorators.
+    - No runtime storage/index behavior.
 - `decorators/sync.py`, `decorators/async_.py`, `decorators/method.py`
-  - Public decorator integration layer over storage APIs.
-  - Must be implemented using `wrapt` (for function and method decoration stability).
-  - Must not implement metadata/index persistence directly.
+    - Public decorator integration layer over storage APIs.
+    - Must be implemented using `wrapt` (for function and method decoration stability).
+    - Must not implement metadata/index persistence directly.
 - `decorators/core.py`
-  - Shared decorator workflow primitives (resolve key, lookup, compute, commit, touch).
-  - Keeps sync/async/method wrappers small and behavior-aligned.
-  - Contains reusable `wrapt` integration helpers to avoid duplicated decoration mechanics.
+    - Shared decorator workflow primitives (resolve key, lookup, compute, commit, touch).
+    - Keeps sync/async/method wrappers small and behavior-aligned.
+    - Contains reusable `wrapt` integration helpers to avoid duplicated decoration mechanics.
 - `storage/metadata/models.py`
-  - Owns metadata schema and Pydantic serialization/validation behavior.
-  - Defines stable per-entry metadata only (`key`, `ctime`, `user`).
+    - Owns metadata schema and Pydantic serialization/validation behavior.
+    - Defines stable per-entry metadata only (`key`, `ctime`, `user`).
 - `storage/metadata/serde.py`
-  - Owns read/write helpers for `metadata.json` commit markers.
-  - Centralizes atomic write/read validation logic used by both sync and async storage.
+    - Owns read/write helpers for `metadata.json` commit markers.
+    - Centralizes atomic write/read validation logic used by both sync and async storage.
 - `storage/index/schema.py`
-  - Owns sqlite schema lifecycle and versioning hooks for the global index DB.
+    - Owns sqlite schema lifecycle and versioning hooks for the global index DB.
 - `storage/index/store.py`
-  - Owns typed index operations used by storage and policies.
-  - Exposes stage-oriented methods only (no raw connection leakage).
+    - Owns typed index operations used by storage and policies.
+    - Exposes stage-oriented methods only (no raw connection leakage).
 - `storage/index/sqlite.py`
-  - Owns sqlite connection and pragma setup (WAL, foreign keys, busy timeout).
+    - Owns sqlite connection and pragma setup (WAL, foreign keys, busy timeout).
 - `storage/policies/protocol.py`
-  - Defines pruning decision contracts.
-  - Must not perform filesystem mutations directly.
+    - Defines pruning decision contracts.
+    - Must not perform filesystem mutations directly.
 - `storage/policies/lru.py`
-  - Implements LRU selection strategies using index-derived metadata.
-  - Contains resource-limit policies (`max_bytes`, `max_entries`) and victim selection logic.
+    - Implements LRU selection strategies using index-derived metadata.
+    - Contains resource-limit policies (`max_bytes`, `max_entries`) and victim selection logic.
 - `shared/fs.py`
-  - Shared helpers for directory size accounting and robust recursive delete.
-  - Keeps sync and async orchestration modules small.
+    - Shared helpers for directory size accounting and robust recursive delete.
+    - Keeps sync and async orchestration modules small.
 - `shared/locking.py`
-  - Encapsulates lock registry behavior so sync/async storage classes do not duplicate lock-table logic.
-  - Defines lock ordering helpers used by pruning.
+    - Encapsulates lock registry behavior so sync/async storage classes do not duplicate lock-table logic.
+    - Defines lock ordering helpers used by pruning.
 - `storage/sync.py` and `storage/async_.py`
-  - Orchestrate put/get/delete/prune flows.
-  - Call into `storage/metadata/*`, `storage/index/*`, `shared/fs.py`, and `shared/locking.py` rather than duplicating internals.
+    - Orchestrate put/get/delete/prune flows.
+    - Call into `storage/metadata/*`, `storage/index/*`, `shared/fs.py`, and `shared/locking.py` rather than duplicating internals.
 
 ### Staged implementation order
 
@@ -170,19 +170,19 @@ src/liblaf/cache/
 - Keep `_src` internal and non-canonical for public imports.
 - Require explicit type annotations for all variables, including local variables in function bodies.
 - Avoid circular imports by enforcing one-way dependency flow:
-  - `keying/*` -> none
-  - `io/*` -> `typing`, `collections.abc`, path types, format libs (`json`, `pickle`, `numpy`)
-  - `decorators/core.py` -> `storage/sync.py`, `storage/async_.py`, `keying/*`, `io/*`, `wrapt`
-  - `decorators/sync.py`, `decorators/async_.py`, `decorators/method.py` -> `decorators/core.py`
-  - `shared/fs.py` and `shared/locking.py` -> stdlib primitives only
-  - `storage/metadata/models.py` -> `pydantic`
-  - `storage/metadata/serde.py` -> `storage/metadata/models.py`, stdlib fs primitives
-  - `storage/index/schema.py` -> `sqlite3`, `pathlib`
-  - `storage/index/sqlite.py` -> `sqlite3`, `pathlib`
-  - `storage/index/store.py` -> `storage/index/schema.py`, `storage/index/sqlite.py`
-  - `storage/policies/protocol.py` -> `typing`, `collections.abc`
-  - `storage/policies/lru.py` -> `storage/policies/protocol.py`, `storage/index/store.py`, `typing`, `collections.abc`
-  - `storage/sync.py` and `storage/async_.py` -> all above storage modules
+    - `keying/*` -> none
+    - `io/*` -> `typing`, `collections.abc`, path types, format libs (`json`, `pickle`, `numpy`)
+    - `decorators/core.py` -> `storage/sync.py`, `storage/async_.py`, `keying/*`, `io/*`, `wrapt`
+    - `decorators/sync.py`, `decorators/async_.py`, `decorators/method.py` -> `decorators/core.py`
+    - `shared/fs.py` and `shared/locking.py` -> stdlib primitives only
+    - `storage/metadata/models.py` -> `pydantic`
+    - `storage/metadata/serde.py` -> `storage/metadata/models.py`, stdlib fs primitives
+    - `storage/index/schema.py` -> `sqlite3`, `pathlib`
+    - `storage/index/sqlite.py` -> `sqlite3`, `pathlib`
+    - `storage/index/store.py` -> `storage/index/schema.py`, `storage/index/sqlite.py`
+    - `storage/policies/protocol.py` -> `typing`, `collections.abc`
+    - `storage/policies/lru.py` -> `storage/policies/protocol.py`, `storage/index/store.py`, `typing`, `collections.abc`
+    - `storage/sync.py` and `storage/async_.py` -> all above storage modules
 
 ## Proposed API (Public)
 

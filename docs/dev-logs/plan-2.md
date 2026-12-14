@@ -373,28 +373,28 @@ src/liblaf/cache/
 - Keep implementation entrypoints in `src/liblaf/cache/_src/decorators/decorators.py` only.
 - Keep canonical public exposure for decorator symbols at `src/liblaf/cache/__init__.py`.
 - Move shared lock + read-through + write-through flow into internal helpers:
-  - `src/liblaf/cache/_src/decorators/decorators_core.py` for common cache orchestration.
-  - `src/liblaf/cache/_src/decorators/decorators_sync.py` and `src/liblaf/cache/_src/decorators/decorators_async.py` for minimal mode-specific adapters.
+    - `src/liblaf/cache/_src/decorators/decorators_core.py` for common cache orchestration.
+    - `src/liblaf/cache/_src/decorators/decorators_sync.py` and `src/liblaf/cache/_src/decorators/decorators_async.py` for minimal mode-specific adapters.
 - Keep wrapt and overload signatures in public module; move implementation details out.
 
 2. Storage decomposition.
 
 - Split metadata and file lifecycle helpers from class definitions:
-  - `src/liblaf/cache/_src/storage/metadata.py` for metadata read/write/merge/expiry utilities.
-  - `src/liblaf/cache/_src/storage/fs_sync.py` and `src/liblaf/cache/_src/storage/fs_async.py` for filesystem operations.
+    - `src/liblaf/cache/_src/storage/metadata.py` for metadata read/write/merge/expiry utilities.
+    - `src/liblaf/cache/_src/storage/fs_sync.py` and `src/liblaf/cache/_src/storage/fs_async.py` for filesystem operations.
 - Keep class APIs in `src/liblaf/cache/_src/storage/core.py` but delegate to small helpers.
 
 3. Codec decomposition.
 
 - Extract codec families into separate modules:
-  - `src/liblaf/cache/_src/io/json.py`, `src/liblaf/cache/_src/io/numpy.py`, `src/liblaf/cache/_src/io/pickle.py`, `src/liblaf/cache/_src/io/default.py`.
+    - `src/liblaf/cache/_src/io/json.py`, `src/liblaf/cache/_src/io/numpy.py`, `src/liblaf/cache/_src/io/pickle.py`, `src/liblaf/cache/_src/io/default.py`.
 - Keep external behavior unchanged; naming may be normalized for consistency (for example `load_*` / `save_*`) when fully propagated through `src/liblaf/cache/_src/io/codecs.py`.
 
 4. Key helper surface.
 
 - Add `src/liblaf/cache/_src/keying/keys.py` with:
-  - `hashkey(*args, **kwargs) -> str`: stable hash-based key helper for regular callables.
-  - `method_key(*args, **kwargs) -> str`: method helper that excludes the first positional arg (`self`/`cls`) from key hashing.
+    - `hashkey(*args, **kwargs) -> str`: stable hash-based key helper for regular callables.
+    - `method_key(*args, **kwargs) -> str`: method helper that excludes the first positional arg (`self`/`cls`) from key hashing.
 - Expose canonical public API from `src/liblaf/cache/keys.py` only.
 - Keep behavior deterministic and aligned with the same hash primitive used by `hash`/`default_key`.
 
@@ -408,9 +408,9 @@ src/liblaf/cache/
 
 - Remove unused globals and methods (or add intended call sites/tests if keeping them).
 - Add explicit private helpers for:
-  - existence check without mutation,
-  - expiration cleanup,
-  - access-touch updates.
+    - existence check without mutation,
+    - expiration cleanup,
+    - access-touch updates.
 
 ## Execution Plan
 
